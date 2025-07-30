@@ -1,0 +1,208 @@
+# DevOps Automation Infrastructure - .gitignore
+
+####################
+# Terraform Files
+####################
+# Local .terraform directories
+**/.terraform/*
+**/.terraform.lock.hcl
+
+# .tfstate files
+*.tfstate
+*.tfstate.*
+*.tfstate.backup
+
+# Crash log files
+crash.log
+crash.*.log
+
+# Terraform variable files (may contain sensitive data)
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+
+# Terraform plan files
+*.tfplan
+*.tfplan.*
+
+# Override files as they are usually used to override resources locally
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Terraform CLI configuration files
+.terraformrc
+terraform.rc
+
+####################
+# Kubernetes Files
+####################
+# Kubernetes secrets and sensitive configs
+*secret*.yaml
+*secret*.yml
+*-secret.yaml
+*-secret.yml
+
+# kubectl config
+kubeconfig
+.kube/
+kubectl-config
+
+# Helm
+.helm/
+Chart.lock
+
+####################
+# AWS & Cloud Credentials
+####################
+# AWS credentials
+.aws/
+aws-credentials
+*.pem
+*.key
+*.crt
+
+# Cloud provider configs
+gcloud/
+.azure/
+
+####################
+# Environment & Config Files
+####################
+# Environment variables
+.env
+.env.local
+.env.production
+.env.staging
+.env.development
+
+# Configuration files with sensitive data
+config.json
+config.yaml
+config.yml
+backend.conf
+!backend.conf.example
+
+####################
+# IDE & Editor Files
+####################
+# VSCode
+.vscode/
+*.code-workspace
+
+# IntelliJ IDEA
+.idea/
+*.iws
+*.iml
+*.ipr
+
+# Sublime Text
+*.sublime-project
+*.sublime-workspace
+
+# Vim
+*.swp
+*.swo
+*~
+
+# Emacs
+*~
+\#*\#
+/.emacs.desktop
+/.emacs.desktop.lock
+*.elc
+auto-save-list
+tramp
+.\#*
+
+####################
+# OS Generated Files
+####################
+# macOS
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Linux
+*~
+
+####################
+# Application Specific
+####################
+# n8n data
+.n8n/
+n8n-data/
+
+# Logs
+*.log
+logs/
+log/
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+*.temp
+
+# Build artifacts
+dist/
+build/
+target/
+
+# Node.js (if any JavaScript tooling is used)
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Python (if any Python scripts are used)
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+
+####################
+# Backup Files
+####################
+*.bak
+*.backup
+*.old
+*~
+
+####################
+# Archive Files
+####################
+*.zip
+*.tar.gz
+*.tgz
+*.tar
+*.rar
+
+####################
+# Project Specific
+####################
+# Documentation builds
+site/
+
+# Ignore cloned repositories (like n8n-kubernetes-hosting)
+devops-automation-infrastructure/n8n-kubernetes-hosting/
+
+# Ignore any local testing or development files
+local/
+test-files/
+sandbox/ 

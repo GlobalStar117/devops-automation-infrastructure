@@ -1,0 +1,107 @@
+# N8n Helm Values Configuration
+
+# Basic N8n configuration
+config:
+  # Database configuration
+  database:
+    type: "${database_type}"
+    
+  # Encryption key for sensitive data
+  encryptionKey: "${n8n_encryption_key}"
+  
+  # Timezone
+  timezone: "${timezone}"
+  
+  # Basic auth (will be disabled after initial setup)
+  basicAuth:
+    active: true
+    user: "admin"
+    password: "changeMe123!"
+    
+  # Generic timezone
+  genericTimezone: "${timezone}"
+
+# Deployment configuration
+deployment:
+  # Resource requirements
+  resources:
+    limits:
+      cpu: "1000m"
+      memory: "1Gi"
+    requests:
+      cpu: "500m"
+      memory: "512Mi"
+      
+  # Security context
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 1000
+    runAsGroup: 1000
+    fsGroup: 1000
+    
+  # Environment variables
+  env:
+    - name: N8N_METRICS
+      value: "true"
+    - name: WEBHOOK_URL
+      value: "https://${domain}"
+    - name: N8N_EDITOR_BASE_URL
+      value: "https://${domain}"
+
+# Persistence configuration
+persistence:
+  enabled: true
+  storageClass: "${storage_class}"
+  accessMode: ReadWriteOnce
+  size: 10Gi
+  
+# Service configuration
+service:
+  type: ClusterIP
+  port: 5678
+  targetPort: 5678
+
+# Ingress configuration (handled by Terraform)
+ingress:
+  enabled: false
+
+# Security settings
+securitySettings:
+  # Restrict file system access
+  restrictFileSystemAccess: true
+  
+  # Block external connections to private networks
+  blockPrivateNetworkAccess: false
+
+# Scaling configuration
+scaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 3
+  targetCPUUtilizationPercentage: 80
+
+# Logging configuration
+logging:
+  level: "info"
+  output: "console"
+
+# Health checks
+healthcheck:
+  enabled: true
+  livenessProbe:
+    httpGet:
+      path: /healthz
+      port: 5678
+    initialDelaySeconds: 30
+    periodSeconds: 30
+    timeoutSeconds: 5
+    failureThreshold: 3
+    
+  readinessProbe:
+    httpGet:
+      path: /healthz
+      port: 5678
+    initialDelaySeconds: 15
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 3 
