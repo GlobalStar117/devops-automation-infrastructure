@@ -1,0 +1,27 @@
+# Custom N8n image with bash and tools
+FROM n8nio/n8n:1.105.3
+
+USER root
+
+# Install bash and useful command-line tools
+RUN apk add --no-cache \
+    bash \
+    curl \
+    wget \
+    jq \
+    git \
+    openssh-client \
+    python3 \
+    py3-pip \
+    nodejs-npm
+
+# Create a script to allow command execution
+RUN echo '#!/bin/bash' > /usr/local/bin/exec-command && \
+    echo 'exec "$@"' >> /usr/local/bin/exec-command && \
+    chmod +x /usr/local/bin/exec-command
+
+# Switch back to node user
+USER node
+
+# Set bash as default shell
+ENV SHELL=/bin/bash 

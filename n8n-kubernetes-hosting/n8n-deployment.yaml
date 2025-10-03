@@ -25,11 +25,66 @@ spec:
             - name: n8n-claim0
               mountPath: /data
       containers:
-        - command:
-            - /bin/sh
+        - name: n8n
+          image: n8nio/n8n:1.107.4
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            runAsUser: 0  # Run as root to install packages
+          command: ["/bin/sh"]
           args:
             - -c
-            - sleep 5; n8n start
+            - |
+              # Install bash first (critical requirement)
+              apk add --no-cache bash || exit 1
+              
+              # Now we can use bash for better error handling
+              bash -c '
+              set -e
+              echo "Installing required packages..."
+              
+              # Install basic tools
+              apk add --no-cache \
+                curl \
+                wget \
+                jq \
+                git \
+                aws-cli \
+                gettext \
+                openssh-client \
+                openssl \
+                coreutils \
+                grep \
+                sed \
+                gawk \
+                findutils \
+                python3 \
+                py3-pip \
+                docker-cli || echo "Some packages failed to install"
+              
+              # Install terraform from HashiCorp repository
+              wget -O terraform.zip https://releases.hashicorp.com/terraform/1.5.7/terraform_1.5.7_linux_amd64.zip
+              unzip terraform.zip && mv terraform /usr/local/bin/ && rm terraform.zip
+              
+              # Install kubectl
+              curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl"
+              chmod +x kubectl && mv kubectl /usr/local/bin/
+              
+              # Install helm
+              curl -fsSL https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
+              
+              # Install yq if pip is available
+              which pip3 && pip3 install --no-cache-dir yq || echo "pip3 not available, skipping yq"
+              
+              # Verify bash is installed
+              echo "Bash version: $(bash --version | head -1)"
+              
+              # Create kubectl config directory for the node user
+              mkdir -p /home/node/.kube
+              chown -R node:node /home/node/.kube
+              '
+              
+              # Switch to node user and start n8n
+              su -c "n8n" node
           env:
             - name: DB_TYPE
               value: postgresdb
@@ -55,8 +110,28 @@ spec:
               value: "5678"
             - name: N8N_SECURE_COOKIE
               value: "false"
-          image: n8nio/n8n
-          name: n8n
+            # Webhook and External Access Configuration
+            - name: WEBHOOK_URL
+              value: "http://ab3f17735561442219ba84406a355963-251673653.us-east-2.elb.amazonaws.com:5678"  # Replace with actual AWS LB DNS from EC2 console
+            - name: N8N_EDITOR_BASE_URL
+              value: "http://ab3f17735561442219ba84406a355963-251673653.us-east-2.elb.amazonaws.com:5678"  # Replace with actual AWS LB DNS from EC2 console
+            # Enable Execute Command node - for Kubernetes deployment
+            - name: EXECUTIONS_PROCESS
+              value: "main"
+            - name: NODE_FUNCTION_ALLOW_EXTERNAL
+              value: "*"
+            - name: NODE_FUNCTION_ALLOW_BUILTIN
+              value: "*"
+            # Enable code execution with external modules
+            - name: NODE_OPTIONS
+              value: "--max-old-space-size=2048"
+            # Allow executing system commands via Code node
+            - name: N8N_PAYLOAD_SIZE_MAX
+              value: "16"
+            - name: EXECUTIONS_TIMEOUT
+              value: "3600"
+            - name: EXECUTIONS_TIMEOUT_MAX
+              value: "7200"
           ports:
             - containerPort: 5678
           resources:

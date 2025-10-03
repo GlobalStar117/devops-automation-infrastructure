@@ -9,6 +9,10 @@ terraform {
       source  = "hashicorp/aws"
       version = "~> 5.0"
     }
+    tls = {
+      source  = "hashicorp/tls"
+      version = "~> 4.0"
+    }
   }
   
   backend "s3" {
@@ -264,7 +268,6 @@ resource "aws_iam_role" "node" {
   })
 }
 
-# Attach required policies to node role
 resource "aws_iam_role_policy_attachment" "node_AmazonEKSWorkerNodePolicy" {
   policy_arn = "arn:aws:iam::aws:policy/AmazonEKSWorkerNodePolicy"
   role       = aws_iam_role.node.name
@@ -311,6 +314,22 @@ resource "aws_eks_cluster" "main" {
   }
 }
 
+# Get TLS certificate for OIDC provider
+data "tls_certificate" "cluster" {
+  url = aws_eks_cluster.main.identity[0].oidc[0].issuer
+}
+
+# Create IAM OIDC provider for the cluster
+resource "aws_iam_openid_connect_provider" "cluster" {
+  client_id_list  = ["sts.amazonaws.com"]
+  thumbprint_list = [data.tls_certificate.cluster.certificates[0].sha1_fingerprint]
+  url             = aws_eks_cluster.main.identity[0].oidc[0].issuer
+
+  tags = {
+    Name = "${var.cluster_name}-oidc-provider"
+  }
+}
+
 # EKS Node Group
 resource "aws_eks_node_group" "main" {
   cluster_name    = aws_eks_cluster.main.name
@@ -352,7 +371,7 @@ module "load_balancer_controller_irsa_role" {
 
   oidc_providers = {
     ex = {
-      provider_arn               = aws_eks_cluster.main.identity[0].oidc[0].issuer
+      provider_arn               = aws_iam_openid_connect_provider.cluster.arn
       namespace_service_accounts = ["kube-system:aws-load-balancer-controller"]
     }
   }

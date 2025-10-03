@@ -28,7 +28,8 @@ terraform {
 
 # Provider configuration
 provider "aws" {
-  region = var.aws_region
+  region  = var.aws_region
+  profile = "AdministratorAccess-890117190098"
   
   default_tags {
     tags = {
